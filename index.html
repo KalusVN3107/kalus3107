@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chúc Mừng Năm Mới 2026</title>
+    <style>
+        /* Thiết lập cơ bản để full màn hình */
+        body {
+            margin: 0;
+            padding: 0;
+            background: #000;
+            overflow: hidden; /* Ẩn thanh cuộn */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        canvas {
+            display: block;
+        }
+
+        /* Chữ chúc mừng năm mới */
+        .content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #fff;
+            pointer-events: none; /* Để click xuyên qua chữ đễ bắn pháo hoa */
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 4rem;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            background: linear-gradient(45deg, #ff0000, #ff7300, #fffb00, #48ff00, #00ffd5, #002bff, #7a00ff, #ff00c8, #ff0000);
+            background-size: 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: rainbow 10s ease infinite;
+            text-shadow: 0 0 20px rgba(255,255,255,0.3);
+        }
+
+        h2 {
+            font-size: 6rem;
+            margin: 10px 0 0 0;
+            color: #ffd700;
+            text-shadow: 0 0 20px #ff6600;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        p {
+            margin-top: 20px;
+            font-size: 1.2rem;
+            color: #ccc;
+            opacity: 0.8;
+        }
+
+        @keyframes rainbow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 10px #ff6600, 0 0 20px #ff6600; }
+            to { text-shadow: 0 0 20px #ffd700, 0 0 30px #ffd700; }
+        }
+
+        /* Responsive cho điện thoại */
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            h2 { font-size: 3rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="content">
+        <h1>Chúc Mừng Năm Mới</h1>
+        <h2 id="year">2026</h2>
+        <p>Bấm vào màn hình để bắn pháo hoa!</p>
+    </div>
+
+    <canvas id="canvas"></canvas>
+
+    <script>
+        // Cấu hình Canvas
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        // Full màn hình
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // Xử lý khi resize màn hình
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Tự động cập nhật năm tiếp theo
+        const currentYear = new Date().getFullYear();
+        // Nếu đang là tháng 12, năm mới sẽ là năm sau, ngược lại là năm nay
+        const nextYear = new Date().getMonth() === 11 ? currentYear + 1 : currentYear;
+        document.getElementById('year').innerText = nextYear;
+
+        // Mảng chứa các hạt pháo hoa
+        let particles = [];
+        
+        // Màu sắc ngẫu nhiên rực rỡ
+        function randomColor() {
+            const colors = [
+                '#ff0000', '#00ff00', '#0000ff', '#ffff00', 
+                '#00ffff', '#ff00ff', '#ff8800', '#ffffff',
+                '#ffcc00', '#00ffaa'
+            ];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+
+        // Lớp tạo hạt pháo hoa (Particle)
+        class Particle {
+            constructor(x, y, color, velocity, isRocket) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.radius = Math.random() * 2 + 1; // Kích thước hạt
+                this.velocity = velocity;
+                this.alpha = 1; // Độ trong suốt
+                this.isRocket = isRocket; // Là tên lửa bay lên hay hạt nổ ra
+                this.friction = 0.96; // Lực cản không khí (để hạt rơi chậm dần)
+                this.gravity = 0.04; // Trọng lực
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.restore();
+            }
+
+            update() {
+                this.draw();
+
+                // Cập nhật vị trí
+                this.velocity.x *= this.friction;
+                this.velocity.y *= this.friction;
+                this.velocity.y += this.gravity;
+                
+                this.x += this.velocity.x;
+                this.y += this.velocity.y;
+                
+                // Hiệu ứng mờ dần
+                this.alpha -= 0.01;
+            }
+        }
+
+        // Hàm tạo vụ nổ
+        function createExplosion(x, y, color) {
+            const particleCount = 80; // Số lượng hạt mỗi vụ nổ
+            const angleIncrement = (Math.PI * 2) / particleCount;
+            
+            // Hiệu ứng nổ tròn
+            for (let i = 0; i < particleCount; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 4 + 1; // Tốc độ toả ra
+                
+                particles.push(new Particle(x, y, color, {
+                    x: Math.cos(angle) * speed,
+                    y: Math.sin(angle) * speed
+                }, false));
+            }
+        }
+
+        // Vòng lặp Animation
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // Tạo hiệu ứng vệt mờ (Trail effect)
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)'; 
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Duyệt và vẽ các hạt
+            particles.forEach((particle, index) => {
+                if (particle.alpha <= 0) {
+                    particles.splice(index, 1); // Xóa hạt khi đã mờ hết
+                } else {
+                    particle.update();
+                }
+            });
+        }
+
+        // Bắt sự kiện Click để bắn pháo hoa
+        window.addEventListener('click', (e) => {
+            const x = e.clientX;
+            const y = e.clientY;
+            createExplosion(x, y, randomColor());
+            createExplosion(x, y, randomColor()); // Nổ kép cho đẹp
+        });
+
+        // Bắt sự kiện Touch cho điện thoại
+        window.addEventListener('touchstart', (e) => {
+             // Ngăn hành vi mặc định (zoom, scroll)
+            for (let i = 0; i < e.touches.length; i++) {
+                createExplosion(e.touches[i].clientX, e.touches[i].clientY, randomColor());
+            }
+        });
+
+        // Tự động bắn ngẫu nhiên
+        setInterval(() => {
+            const x = Math.random() * canvas.width;
+            const y = Math.random() * (canvas.height * 0.5); // Nổ ở nửa trên màn hình
+            createExplosion(x, y, randomColor());
+        }, 800); // 0.8 giây bắn 1 lần
+
+        // Chạy animation
+        animate();
+
+        // Bắn vài phát chào mừng lúc mới vào
+        setTimeout(() => {
+            createExplosion(canvas.width / 2, canvas.height / 3, '#ff0000');
+            createExplosion(canvas.width / 2, canvas.height / 3, '#ffff00');
+        }, 500);
+    </script>
+</body>
+</html>
